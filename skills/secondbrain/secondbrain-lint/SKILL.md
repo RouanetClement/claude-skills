@@ -39,7 +39,7 @@ Pour chaque fichier, **router selon `type:`** dans le frontmatter et appliquer l
 | **Pages wiki** : `concept`, `client`, `org`, `mission`, `domaine`, `personne`, `projet`, `lecture`, `veille`, `briefing` | `type`, `scope`, `status`, `created`, `updated` | `sensitive`, `tags`, `sources`, `related` | Schéma "page wiki standard" |
 | `source` (tout `.md` de `sources/` : notes compagnons **et** sources texte) | `type`, `scope`, `source_kind`, `origin` (avec sous-clés `kind` + `ref`), `ingested` | `source_file`, `hash_sha256`, `doc_type`, `created`, `updated`, `sensitive` | **Pas de `status` requis**. `created/updated` non obligatoires (équivalents à `ingested`). `doc_type` garde la nature d'origine (`compte-rendu`, `synthese`…). |
 | `briefing-state` (`wiki/<scope>/briefings/_state.md`) | `type`, `scope`, `status`, `created`, `updated` | `utilisateur`, `curseurs`, `rappels`… | Exempté d'index |
-| recap de session (`wiki/sessions/*.md`, sans `type`) | `date`, `heure`, `projet`, `type_session`, `mode_invocation` | `skills_utilises`, `nb_echanges`… | Schéma du skill `session-recap` ; ni `scope` ni `type` exigés ; exempté d'index |
+| recap de session (`wiki/sessions/*.md`, sans `type`) | `date`, `heure`, `projet`, `type_session`, `mode_invocation` | `session_id`, `maj`, `nb_maj`, `skills_utilises`, `nb_echanges`… | Schéma du skill `session-recap` ; ni `scope` ni `type` exigés ; exempté d'index |
 | `index` (`wiki/index.md`) | `type`, `updated` | — | Pas de `scope` requis (transversal) |
 | `lint-report` (`wiki/_lint/*.md`) | `type`, `mode`, `created` | `scope_count` | Auto-générés |
 | pas de frontmatter (`wiki/log.md`) | H1 `# Log — SecondBrain` en début de fichier | — | Cas spécial |

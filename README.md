@@ -10,7 +10,9 @@ claude-skills-repo/
 ├── skills/
 │   ├── dev/
 │   │   ├── code-automation/    ← Dev, scripts, debug, IaC, CI/CD
-│   │   └── git-workflow/       ← Branches, commits, PRs, revues
+│   │   ├── git-workflow/       ← Branches, commits, PRs, revues
+│   │   ├── orchestration-agents/ ← Décomposition et dispatch en parallèle
+│   │   └── skill-builder/      ← Conception et validation de skills
 │   ├── content/
 │   │   ├── analyse-documents/  ← Extraction, synthèse, Q&A sur documents
 │   │   ├── analyse-reunion/    ← Analyse de transcripts : résumé, actions, dynamiques
@@ -21,11 +23,19 @@ claude-skills-repo/
 │   │   ├── copywriting/        ← Rédaction persuasive : AIDA, PAS, BAB, FAB
 │   │   ├── seo-content/        ← Optimisation SEO éditoriale : mots-clés, structure
 │   │   ├── redaction-article/  ← Articles Medium long-form + publication MCP/manuel
-│   │   └── redaction-linkedin-post/ ← Posts LinkedIn feed (≤3000 chars)
+│   │   ├── redaction-linkedin-post/ ← Posts LinkedIn feed (≤3000 chars)
+│   │   └── veille-techno/      ← Veille IA / DevOps / secteur public → inbox SecondBrain
 │   ├── gestion/
 │   │   ├── gestion-notion/     ← Opérations Notion via MCP : pages, databases, blocs
 │   │   ├── gestion-projet/     ← Slack, suivi projet, comptes rendus (Notion → gestion-notion)
-│   │   └── gestion-todo/       ← Lecture, édition, triage, archivage TODO.md
+│   │   ├── gestion-todo/       ← Lecture, édition, triage, archivage TODO.md
+│   │   └── session-recap/      ← Bilan unique par session (hook Stop) → SecondBrain
+│   ├── secondbrain/            ← Wiki SecondBrain (copies projet dans le vault)
+│   │   ├── secondbrain-ingest/ ← Ingestion d'une source dans le wiki
+│   │   ├── secondbrain-query/  ← Interrogation du wiki
+│   │   ├── secondbrain-lint/   ← Santé du wiki (light / full)
+│   │   ├── secondbrain-morning-briefing/ ← Briefing matinal + commit des recaps
+│   │   └── secondbrain-publish/ ← Branche, commit, PR, merge du vault
 │   └── cv/
 │       ├── normalisation-profil/   ← Conversion vers schéma profil standard YAML
 │       ├── extraction-linkedin/    ← Extraction profil LinkedIn (copier/coller ou URL)
@@ -38,13 +48,18 @@ claude-skills-repo/
 │       ├── generation-cv-latex/    ← Génération CV LaTeX
 │       ├── generation-cv-docx/     ← Génération CV DOCX (python-docx)
 │       ├── generation-cv-ppt/      ← Génération présentation profil PPT (python-pptx)
-│       └── generation-cv-pdf/      ← Génération CV PDF (LaTeX ou DOCX→PDF)
+│       ├── generation-cv-pdf/      ← Génération CV PDF (LaTeX ou DOCX→PDF)
+│       ├── audit-cv/               ← Diagnostic d'un CV classique sur 6 dimensions
+│       ├── optimisation-cv/        ← Réécriture du contenu d'un CV (CAR, accroche)
+│       └── ciblage-cv/             ← Adaptation d'un CV à une offre
 ├── mcps/
 │   ├── README.md               ← Liste des MCPs et instructions d'installation
-│   └── playwright.json         ← Config MCP Playwright (browser automation)
+│   ├── playwright.json         ← Config MCP Playwright (browser automation)
+│   └── medium.json             ← Config MCP Medium (publication d'articles)
 ├── hooks/
 │   ├── user/                   ← Hooks Claude Code synchronisés vers ~/.claude/hooks/
-│   │   └── protect-main.sh     ← Bloque les push directs sur main (tous projets)
+│   │   ├── protect-main.sh     ← PreToolUse : bloque les push directs sur main (tous projets)
+│   │   └── session-recap.sh    ← Stop : déclenche session-recap tous les N échanges (délai 15 min)
 │   └── git/                    ← Hooks git locaux
 │       └── pre-push            ← Vérifie qu'on ne pousse pas sur main
 ├── agents/
@@ -90,9 +105,16 @@ skill-name/
 | `content` | `seo-content` | Sonnet | Optimisation SEO éditoriale : mots-clés, title tag, structure article, featured snippets |
 | `content` | `redaction-article` | Sonnet | Pipeline complet article Medium : rédaction long-form, SEO, publication MCP ou manuelle |
 | `content` | `redaction-linkedin-post` | Sonnet | Posts LinkedIn feed (≤3000 chars) : from scratch et adaptation d'articles |
+| `content` | `veille-techno` | Sonnet | Veille IA, DevOps, secteur public FR ; dépôt dans l'inbox SecondBrain puis ingestion |
 | `gestion` | `gestion-notion` | Haiku / Sonnet | Opérations Notion via MCP : pages, databases, blocs, recherche |
 | `gestion` | `gestion-projet` | Haiku / Sonnet / Opus | Slack, suivi projet, comptes rendus (Notion → gestion-notion) |
 | `gestion` | `gestion-todo` | Haiku / Sonnet | Lecture, édition, triage, archivage TODO.md |
+| `gestion` | `session-recap` | — | Bilan structuré unique par session, mis à jour par le hook Stop, écrit dans `wiki/sessions/` |
+| `secondbrain` | `secondbrain-ingest` | — | Ingestion d'une source (inbox, URL, texte) dans le wiki SecondBrain |
+| `secondbrain` | `secondbrain-query` | — | Réponse à une question depuis le wiki, avec citations |
+| `secondbrain` | `secondbrain-lint` | — | Santé du wiki : frontmatter, wikilinks, orphelins, hygiène Git |
+| `secondbrain` | `secondbrain-morning-briefing` | — | Briefing matinal Email/Slack/Notion/Calendrier ; commite le briefing et les recaps |
+| `secondbrain` | `secondbrain-publish` | — | Branche `feature/*`, commit, PR et merge du vault |
 | `cv` | `normalisation-profil` | Haiku / Sonnet | Conversion extraction brute → schéma profil YAML standard |
 | `cv` | `extraction-linkedin` | Haiku | Extraction profil LinkedIn (copier/coller principal, URL sur demande) |
 | `cv` | `exploration-cv` | Sonnet | Interview Socratique, challenge expériences, extraction CAR |
@@ -105,6 +127,9 @@ skill-name/
 | `cv` | `generation-cv-docx` | Haiku | Génération CV DOCX via python-docx |
 | `cv` | `generation-cv-ppt` | Haiku | Génération présentation profil PPT via python-pptx |
 | `cv` | `generation-cv-pdf` | Haiku | Génération CV PDF (via LaTeX ou DOCX→PDF) |
+| `cv` | `audit-cv` | Haiku / Sonnet / Opus | Diagnostic d'un CV classique sur 6 dimensions, priorités pour l'optimisation |
+| `cv` | `optimisation-cv` | Haiku / Sonnet / Opus | Réécriture du contenu d'un CV (format CAR, accroche, compétences) |
+| `cv` | `ciblage-cv` | Haiku / Sonnet | Adaptation d'un CV à une offre d'emploi |
 
 ## Agents disponibles
 
@@ -167,7 +192,9 @@ git clone <url> && cd claude-skills-repo
 `sync-to-claude.sh` copie :
 - `skills/**/` → `~/.claude/skills/`
 - `agents/**/AGENT.md` → `~/.claude/agents/<nom>.md`
-- `hooks/user/*.sh` → `~/.claude/hooks/` **et** enregistre automatiquement une entrée `PreToolUse` dans `~/.claude/settings.json`
+- `hooks/user/*.sh` → `~/.claude/hooks/` **et** enregistre automatiquement une entrée dans `~/.claude/settings.json`, sur l'événement lu dans le commentaire `# CLAUDE_HOOK_EVENT:` du script (défaut `PreToolUse`)
+
+⚠️ `sync-to-claude.sh` remplace **tous** les skills du profil par ceux du dépôt : vérifier d'abord qu'aucun skill du profil n'a divergé (sinon `sync-from-claude.sh` ou copie ciblée).
 
 ## Synchronisation
 

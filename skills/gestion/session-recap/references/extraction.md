@@ -2,7 +2,8 @@
 
 ## 1. Obtenir le transcript JSONL
 
-- **Mode auto** : utiliser le chemin fourni dans le systemMessage (`Transcript path: <path>`).
+- **Mode auto** : utiliser le chemin fourni dans le message du hook (`Transcript path: <path>`).
+  - **Session courte** : si toute la session est encore dans le contexte du modèle (aucune compaction, début de session visible), l'extraction JSONL peut être sautée : rédiger le bilan depuis le contexte. Le transcript reste nécessaire pour le `cwd` si celui-ci n'est pas connu.
 - **Mode manuel** : localiser le transcript de la session courante :
   - Dossier projet = `~/.claude/projects/<cwd-sanitisé>`, où `<cwd-sanitisé>` = le cwd avec `:` `\` `/` `.` remplacés par `-` (ex. `C:\Program Files\cmder` → `C--Program-Files-cmder`).
   - Fallback si le dossier n'est pas trouvé : parcourir tous les sous-dossiers de `~/.claude/projects/`.
@@ -23,6 +24,8 @@ Champs utiles par type d'entrée :
 
 Exemples `jq` :
 - Prompts utilisateur : `jq -r 'select(.type=="last-prompt") | .lastPrompt' "<file>"`
+- `nb_echanges` (total de la session) : `jq -n '[inputs | select(.type=="user" and (.isMeta|not) and (.message.content|type)=="string")] | length' "<file>"`
+- cwd(s) de la session (pour `projet`/`repo`) : `jq -r 'select(.cwd) | .cwd' "<file>" | sort -u`
 - Outils appelés : `jq -r 'select(.type=="assistant") | .message.content[]? | select(.type=="tool_use") | .name' "<file>"`
 - Cartographie taille/type des lignes (repérer les gros dumps à éviter) :
   `jq -rn 'input_line_number as $n | inputs | "\($n): \(.type)"' "<file>"` *(ou équivalent PowerShell)*

@@ -272,7 +272,7 @@ Un hook interdit le push direct sur `main` : tout passe par une branche `feature
 
 1. **Avant la première écriture** dans le vault (étape 4.1) : `git switch main && git pull --ff-only`, puis `git switch -c feature/briefing-YYYY-MM-DD`. Si la branche existe déjà (mode RAFRAÎCHISSEMENT ou suggestions appliquées dans la foulée), la réutiliser.
 2. **Committer** le briefing, `_state.md`, `log.md` et les éventuelles notes de mission sur cette branche (Conventional Commits, `feat(briefing): …`). Les suggestions appliquées ensuite (« applique N ») sont commitées **sur la même branche**.
-3. **Ne pas committer** les fichiers sans lien avec le briefing (ex. recaps de session non suivis) : les signaler.
+3. **Recaps de session** : les `wiki/sessions/*.md` non suivis ou modifiés (session-recap met à jour un bilan unique par session) sont embarqués sur la même branche, dans un **commit séparé** `docs(sessions): recaps de session au YYYY-MM-DD`. Repérage : `git status --porcelain -- 'wiki/sessions/*.md'` ; ajout : `git add -- 'wiki/sessions/*.md'` (jamais `git add -A` ni `git add .`). Rien à embarquer → pas de commit. **Tout autre fichier** sans lien avec le briefing : ne pas committer, le signaler.
 4. **En fin de restitution** (étape 5), proposer : *« Je pousse et j'ouvre la PR ? »*. Sur accord : `git push -u origin <branche>`, `gh pr create --base main`. Merge (`gh pr merge --merge --delete-branch`) puis `git switch main && git pull --ff-only` **uniquement sur demande explicite**.
 
 ---
@@ -305,6 +305,7 @@ Afficher dans la conversation :
 💪 [Phrase motivante]
 
 📄 Briefing complet : wiki/pro/briefings/YYYY/MM/YYYY-MM-DD.md
+🗂️ Recaps de session embarqués : <N> (commit docs(sessions) — ligne omise si 0)
 🌿 Commité sur feature/briefing-YYYY-MM-DD — je pousse et j'ouvre la PR ?
 ```
 
@@ -318,7 +319,7 @@ L'utilisateur a un message court et lisible dans la conversation, et peut consul
 - **Sources brutes append-only** : si une source du jour (transcript, email lourd) doit être sauvegardée → passer par `/secondbrain-ingest` après le briefing.
 - **Sensibilité** : tous les briefings ont `sensitive: true`. Vault privé, pas de push hors local sans confirmation.
 - **Pas de fabrication** : si une info manque (contact non identifié, sujet flou), le briefing dit *« contact non identifié »* / *« sujet à clarifier »* — il ne hallucine pas un rôle ou une mission. Corollaire : pas de qualification ni de rattachement sans lecture de la source (cf. étape 3.4).
-- **Git** : jamais de commit sur `main` ; branche `feature/briefing-YYYY-MM-DD` + PR (cf. 4.5).
+- **Git** : jamais de commit sur `main` ; branche `feature/briefing-YYYY-MM-DD` + PR (cf. 4.5). Seuls le briefing, ses fichiers associés et les recaps `wiki/sessions/*.md` (commit séparé) y sont commités.
 - **Lecture seule du wiki par défaut** : le briefing ne modifie QUE `_state.md`, le briefing du jour, le log, et les sections `## Notes du <date>` des missions actives. Il ne touche pas aux pages concepts/personnes/orgs/clients existantes.
 - **Préserver le ton WeValue** : conversation, pas rapport. Tutoiement. Phrase motivante alignée mission (« révéler le potentiel », gouvernance partagée, consultant augmenté).
 
